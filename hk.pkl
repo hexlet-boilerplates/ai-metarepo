@@ -1,4 +1,4 @@
-amends "package://github.com/jdx/hk/releases/download/v2.8.0/hk@2.8.0#/Config.pkl"
+amends "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Config.pkl"
 
 // Хук срабатывает только в git метарепозитория, у клонов в repos/ свой git и
 // свои хуки (docs/agents/tooling.md). Поэтому здесь проверяется то, что
@@ -17,6 +17,11 @@ steps {
         glob = List("mise.toml", "mise-tasks/**")
         exclude = List("mise-tasks/README.md")
         check = "mise tasks validate --errors-only"
+    }
+    // mise.lock совпадает с mise.toml, без сети и без записи
+    ["mise-lock"] {
+        glob = List("mise.toml", "mise.lock")
+        check = "mise lock --check"
     }
     ["mise-fmt"] {
         glob = List("mise.toml")
