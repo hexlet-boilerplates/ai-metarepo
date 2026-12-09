@@ -88,12 +88,13 @@ done)
 '''
 hint = "Разберите конфликты и stash в перечисленных клонах, их же выводит `mise run pull`."
 
-# Скиллы агента из чужих репозиториев. mise скачивает их при `mise install`,
-# закрепляет коммит и контрольную сумму в mise.lock и ставит ссылки в
-# .agents/skills, а ссылки и .mise-skills.json пишет в .git/info/exclude.
-# version = "latest" ведёт скилл по релизам, как latest в [tools], поэтому
-# `mise lock --bump` двигает скиллы hk вместе с самим hk. Секция пока
-# экспериментальная, отсюда experimental = true.
+# Скиллы агента, все в одном месте. Свои лежат в skills/ и подключаются
+# через path:, чужие mise скачивает при `mise install` и закрепляет в
+# mise.lock коммитом и контрольной суммой. На каждый скилл mise ставит ссылку
+# в .agents/skills, а ссылки и .mise-skills.json пишет в .git/info/exclude,
+# поэтому каталог целиком собирается отсюда. version = "latest" ведёт скилл
+# по релизам, как latest в [tools], и `mise lock --bump` двигает скиллы hk
+# вместе с самим hk. Секция пока экспериментальная, отсюда experimental = true.
 [settings]
 experimental = true
 
@@ -103,6 +104,7 @@ auto_sync = true          # ссылки обновляются после insta
 prune = true              # ссылка скилла, убранного из [skills], удаляется
 
 [skills]
+add-ast-grep-rule = { source = "path:skills/add-ast-grep-rule" }
 hk-configure = { source = "github:jdx/hk", path = "skills/hk-configure", version = "latest" }
 hk-debug = { source = "github:jdx/hk", path = "skills/hk-debug", version = "latest" }
 

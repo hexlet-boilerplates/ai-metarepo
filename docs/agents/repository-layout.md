@@ -10,6 +10,7 @@ ai-metarepo/            git метарепозитория
 ├── docs/, specs/       документы, решения, контракты
 ├── ast-grep/           правила, которые проверяются кодом
 ├── mise-tasks/         задачи
+├── skills/            свои скиллы, ссылки на них mise ставит в .agents/skills
 └── repos/              в .gitignore
     ├── nodejs-package/        свой git, своя ветка
     ├── typescript-package/    свой git, своя ветка

@@ -1,11 +1,11 @@
 # .agents
 
-Скиллы для агента. Скилл это каталог в `skills/` с файлом `SKILL.md`, в шапке которого `name` и `description`. Описание называет ситуацию, в которой скилл нужен.
+Каталог, где Codex ищет скиллы, а Claude Code видит их через ссылку `.claude/skills`. Каталог `.agents/skills` не коммитится. Его собирает mise из секции `[skills]` в `mise.toml`, по ссылке на каждый скилл, и записывает ссылки в `.git/info/exclude`. Ссылки появляются после `mise install` или первого `mise run`.
 
-Claude Code ищет скиллы в `.claude/skills`, это ссылка на `.agents/skills`, поэтому скиллы лежат в одном месте. Подробности в [docs/agents/agent-settings.md](../docs/agents/agent-settings.md).
+Свои скиллы лежат в [skills/](../skills/), чужие mise скачивает. Подробности в [docs/agents/agent-settings.md](../docs/agents/agent-settings.md).
 
-| Скилл | Когда нужен |
-| --- | --- |
-| `add-ast-grep-rule` | Общее соглашение для шаблонов нужно проверять кодом |
-| `hk-configure` | Правка шагов и хуков в `hk.pkl`, из `[skills]` в `mise.toml` |
-| `hk-debug` | Шаг hk упал или пропущен, из `[skills]` в `mise.toml` |
+| Скилл | Откуда | Когда нужен |
+| --- | --- | --- |
+| `add-ast-grep-rule` | `skills/` | Общее соглашение для шаблонов нужно проверять кодом |
+| `hk-configure` | `github:jdx/hk` | Правка шагов и хуков в `hk.pkl` |
+| `hk-debug` | `github:jdx/hk` | Шаг hk упал или пропущен |

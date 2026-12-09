@@ -9,7 +9,8 @@
 | `AGENTS.md` | Правила, читаются Claude Code и Codex |
 | `.claude/settings.json` | Разрешения и запреты Claude Code для сессий, запущенных из корня |
 | `.claude/settings.local.json` | Личные настройки, в `.gitignore` |
-| `.agents/skills/` | Скиллы, по каталогу на скилл |
+| `skills/` | Свои скиллы, по каталогу на скилл |
+| `.agents/skills/` | Ссылки на все скиллы из `[skills]` в `mise.toml`, собирает mise, не коммитится |
 | `.claude/skills` | Ссылка на `.agents/skills`, чтобы Claude Code видел те же скиллы |
 
 ## AGENTS.md без CLAUDE.md
@@ -22,7 +23,7 @@ Claude Code читает `AGENTS.md` сам с версии 2.1.277 ([докум
 
 ## Скиллы
 
-Скилл это каталог с `SKILL.md`, где в шапке `name` и `description`. Описание решает, когда агент подгрузит скилл, поэтому оно называет ситуацию, а не пересказывает содержимое. Свой скилл здесь один, `add-ast-grep-rule`, он ведёт от идеи правила до теста. Рядом mise кладёт ссылки на скиллы из секции `[skills]` в `mise.toml`, сейчас это `hk-configure` и `hk-debug` из репозитория hk ([tooling.md](tooling.md)). Ссылки не коммитятся и появляются после `mise install` или первого `mise run`.
+Скилл это каталог с `SKILL.md`, где в шапке `name` и `description`. Описание решает, когда агент подгрузит скилл, поэтому оно называет ситуацию, а не пересказывает содержимое. Все скиллы перечислены в секции `[skills]` в `mise.toml`, и mise ставит на каждый ссылку в `.agents/skills`. Свой скилл здесь один, `add-ast-grep-rule` в `skills/`, он ведёт от идеи правила до теста. Чужие сейчас `hk-configure` и `hk-debug` из репозитория hk ([tooling.md](tooling.md)). Ссылки не коммитятся и появляются после `mise install` или первого `mise run`.
 
 Скиллы клонов из корня не видны. Их подключает запуск через `mise run agent`, он передаёт Claude Code `--add-dir` для каждого клона ([repository-layout.md](repository-layout.md)).
 
