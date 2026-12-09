@@ -1,7 +1,22 @@
 #!/usr/bin/env bash
 #MISE description="Клонировать шаблоны из [bootstrap.repos] в repos/"
+#MISE lock="repos-{{ config_root | hash(len=8) }}"
 set -euo pipefail
 
+# Задачи, которые меняют клоны (clone, pull, worktree, worktree-remove), берут
+# одну блокировку на корень метарепозитория: два агента, запустившие их разом,
+# идут по очереди, а не пишут в один git одновременно.
+
 # Повторный запуск безопасен: готовые клоны остаются как есть, а клон с правками
-# mise не трогает и останавливается с ошибкой.
+# mise не трогает. Клоны помечены optional, поэтому сбой одного не мешает
+# остальным, а недостающие перечисляются ниже и роняют задачу.
 mise bootstrap repos apply --yes
+
+missing=$(mise config get -f mise.toml bootstrap.repos | sed -n 's/^\["\(.*\)"\]$/\1/p' |
+	while read -r dir; do [ -d "$dir/.git" ] || echo "  $dir"; done)
+if [ -n "$missing" ]; then
+	echo
+	echo "Не склонировались, запустите mise run clone ещё раз:"
+	echo "$missing"
+	exit 1
+fi

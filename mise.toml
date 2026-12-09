@@ -7,8 +7,9 @@
 # Обновление идёт командой `mise lock --bump`, после неё версия hk в адресе
 # пакета в hk.pkl выравнивается по mise.lock и запускается `mise run check`.
 
-# Старше этой версии mise не читает mise.lock формата 5.
-min_version = "2026.11.15"
+# Старше этой версии mise не знает optional в [bootstrap.repos] и version в
+# [skills] и не читает mise.lock формата 6, в котором закреплены скиллы.
+min_version = "2026.12.4"
 
 [tools]
 "aqua:ast-grep/ast-grep" = "latest"
@@ -23,29 +24,86 @@ shellcheck = "latest"
 "github:agent-sh/agnix" = "latest"
 
 # Клоны шаблонов. Адрес это весь манифест, mise не трогает правки в клонах.
+# filter = "blob:none" делает частичный клон: история приходит сразу, а
+# содержимое старых версий файлов докачивается, когда git к нему обращается.
+# optional = true не даёт одному упавшему клону остановить остальные, а
+# недостающие клоны потом перечисляет и роняет `mise run clone`.
 [bootstrap.repos]
-"repos/nodejs-package" = { url = "https://github.com/hexlet-boilerplates/nodejs-package.git" }
-"repos/typescript-package" = { url = "https://github.com/hexlet-boilerplates/typescript-package.git" }
-"repos/vite-package" = { url = "https://github.com/hexlet-boilerplates/vite-package.git" }
-"repos/fastify-api-application" = { url = "https://github.com/hexlet-boilerplates/fastify-api-application.git" }
-"repos/java-package" = { url = "https://github.com/hexlet-boilerplates/java-package.git" }
-"repos/sicp-racket" = { url = "https://github.com/hexlet-boilerplates/sicp-racket.git" }
-"repos/fastify-nodejs-application" = { url = "https://github.com/hexlet-boilerplates/fastify-nodejs-application.git" }
-"repos/php-package" = { url = "https://github.com/hexlet-boilerplates/php-package.git" }
-"repos/csharp-package" = { url = "https://github.com/hexlet-boilerplates/csharp-package.git" }
-"repos/spring-boot-application" = { url = "https://github.com/hexlet-boilerplates/spring-boot-application.git" }
-"repos/ruby-gem" = { url = "https://github.com/hexlet-boilerplates/ruby-gem.git" }
-"repos/html-boilerplate" = { url = "https://github.com/hexlet-boilerplates/html-boilerplate.git" }
-"repos/vagrant-ansible" = { url = "https://github.com/hexlet-boilerplates/vagrant-ansible.git" }
-"repos/python-package" = { url = "https://github.com/hexlet-boilerplates/python-package.git" }
-"repos/gopackage" = { url = "https://github.com/hexlet-boilerplates/gopackage.git" }
-"repos/data_analytics_package" = { url = "https://github.com/hexlet-boilerplates/data_analytics_package.git" }
-"repos/ansible" = { url = "https://github.com/hexlet-boilerplates/ansible.git" }
+"repos/nodejs-package" = { url = "https://github.com/hexlet-boilerplates/nodejs-package.git", filter = "blob:none", optional = true }
+"repos/typescript-package" = { url = "https://github.com/hexlet-boilerplates/typescript-package.git", filter = "blob:none", optional = true }
+"repos/vite-package" = { url = "https://github.com/hexlet-boilerplates/vite-package.git", filter = "blob:none", optional = true }
+"repos/fastify-api-application" = { url = "https://github.com/hexlet-boilerplates/fastify-api-application.git", filter = "blob:none", optional = true }
+"repos/java-package" = { url = "https://github.com/hexlet-boilerplates/java-package.git", filter = "blob:none", optional = true }
+"repos/sicp-racket" = { url = "https://github.com/hexlet-boilerplates/sicp-racket.git", filter = "blob:none", optional = true }
+"repos/fastify-nodejs-application" = { url = "https://github.com/hexlet-boilerplates/fastify-nodejs-application.git", filter = "blob:none", optional = true }
+"repos/php-package" = { url = "https://github.com/hexlet-boilerplates/php-package.git", filter = "blob:none", optional = true }
+"repos/csharp-package" = { url = "https://github.com/hexlet-boilerplates/csharp-package.git", filter = "blob:none", optional = true }
+"repos/spring-boot-application" = { url = "https://github.com/hexlet-boilerplates/spring-boot-application.git", filter = "blob:none", optional = true }
+"repos/ruby-gem" = { url = "https://github.com/hexlet-boilerplates/ruby-gem.git", filter = "blob:none", optional = true }
+"repos/html-boilerplate" = { url = "https://github.com/hexlet-boilerplates/html-boilerplate.git", filter = "blob:none", optional = true }
+"repos/vagrant-ansible" = { url = "https://github.com/hexlet-boilerplates/vagrant-ansible.git", filter = "blob:none", optional = true }
+"repos/python-package" = { url = "https://github.com/hexlet-boilerplates/python-package.git", filter = "blob:none", optional = true }
+"repos/gopackage" = { url = "https://github.com/hexlet-boilerplates/gopackage.git", filter = "blob:none", optional = true }
+"repos/data_analytics_package" = { url = "https://github.com/hexlet-boilerplates/data_analytics_package.git", filter = "blob:none", optional = true }
+"repos/ansible" = { url = "https://github.com/hexlet-boilerplates/ansible.git", filter = "blob:none", optional = true }
 
-# Проверка окружения, запускается командой `mise doctor project`.
+# Проверка окружения, запускается командой `mise doctor project`. Команды идут
+# из корня метарепозитория ({{ config_root }}), откуда бы ни вызвали doctor.
+# hk на Git 2.54+ пишет хук записью hook.hk-<событие> в git config, локальный
+# или глобальный (`hk install --global`), а на старом Git файлом в .git/hooks.
+[doctor.checks.hooks]
+description = "Git-хуки hk pre-commit и pre-push установлены"
+run = '''
+cd {{ config_root | quote }}
+for event in pre-commit pre-push; do
+  git config --get "hook.hk-$event.event" >/dev/null ||
+    grep -qs hk "$(git rev-parse --git-path "hooks/$event")" ||
+    { echo "нет хука $event"; exit 1; }
+done
+'''
+hint = "Выполните `mise run setup`."
+
 [doctor.checks.clones]
-description = "Клоны лежат в repos/"
-run = "ls repos/*/.git >/dev/null"
+description = "Все клоны из [bootstrap.repos] лежат в repos/"
+run = '''
+cd {{ config_root | quote }}
+missing=$(mise config get -f mise.toml bootstrap.repos | sed -n 's/^\["\(.*\)"\]$/\1/p' |
+  while read -r dir; do [ -d "$dir/.git" ] || echo "$dir"; done)
+[ -z "$missing" ] || { echo "$missing"; exit 1; }
+'''
 hint = "Выполните `mise run clone`."
+
+[doctor.checks.clones-clean]
+description = "В клонах нет неразрешённых конфликтов и забытого stash"
+depends = "clones"
+run = '''
+cd {{ config_root | quote }}
+dirty=$(for dir in repos/*/; do
+  [ -d "$dir/.git" ] || continue
+  if [ -n "$(git -C "$dir" diff --name-only --diff-filter=U)" ] || [ -n "$(git -C "$dir" stash list)" ]; then
+    echo "$dir"
+  fi
+done)
+[ -z "$dirty" ] || { echo "$dirty"; exit 1; }
+'''
+hint = "Разберите конфликты и stash в перечисленных клонах, их же выводит `mise run pull`."
+
+# Скиллы агента из чужих репозиториев. mise скачивает их при `mise install`,
+# закрепляет коммит и контрольную сумму в mise.lock и ставит ссылки в
+# .agents/skills, а ссылки и .mise-skills.json пишет в .git/info/exclude.
+# version = "latest" ведёт скилл по релизам, как latest в [tools], поэтому
+# `mise lock --bump` двигает скиллы hk вместе с самим hk. Секция пока
+# экспериментальная, отсюда experimental = true.
+[settings]
+experimental = true
+
+[settings.skills]
+dirs = [".agents/skills"]
+auto_sync = true          # ссылки обновляются после install и upgrade
+prune = true              # ссылка скилла, убранного из [skills], удаляется
+
+[skills]
+hk-configure = { source = "github:jdx/hk", path = "skills/hk-configure", version = "latest" }
+hk-debug = { source = "github:jdx/hk", path = "skills/hk-debug", version = "latest" }
 
 # Задачи лежат файлами в mise-tasks/ (см. mise-tasks/README.md).

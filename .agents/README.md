@@ -7,3 +7,5 @@ Claude Code ищет скиллы в `.claude/skills`, это ссылка на 
 | Скилл | Когда нужен |
 | --- | --- |
 | `add-ast-grep-rule` | Общее соглашение для шаблонов нужно проверять кодом |
+| `hk-configure` | Правка шагов и хуков в `hk.pkl`, из `[skills]` в `mise.toml` |
+| `hk-debug` | Шаг hk упал или пропущен, из `[skills]` в `mise.toml` |

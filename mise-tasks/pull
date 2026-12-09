@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Обновить каждый клон в repos/ через git pull --rebase --autostash"
+#MISE lock="repos-{{ config_root | hash(len=8) }}"
 set -euo pipefail
 
 # Клон с правками обновляется вместе с ними, как требует AGENTS.md. Если rebase

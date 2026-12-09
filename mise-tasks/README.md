@@ -8,16 +8,19 @@
 | --- | --- |
 | `agent` | Claude Code в корне со скиллами клонов, по `--add-dir` на клон |
 | `setup` | `hk install --mise` |
-| `clone` | `mise bootstrap repos apply`, клонирует шаблоны из `[bootstrap.repos]` |
+| `clone` | `mise bootstrap repos apply`, клонирует шаблоны из `[bootstrap.repos]` и перечисляет несклонированные |
 | `pull` | `git pull --rebase --autostash` в каждом клоне, конфликты выводит списком |
 | `status` | Ветка и число изменённых файлов в каждом клоне |
 | `check` | Тесты правил, `ast-grep scan` по клонам, проверка контракта |
 | `lint` | `rumdl`, `typos`, `jactionlint` и `agnix` |
+| `audit` | `mise audit --no-global`, версии инструментов по базе уязвимостей OSV |
 | `worktree` | Worktree под задачу в клоне |
 | `worktree-remove` | Удаление такого worktree |
 
 ## Как добавить задачу
 
 Создайте файл с shebang `#!/usr/bin/env bash`, строкой `#MISE description="..."` и правами на исполнение (`chmod +x`). Аргументы объявляются строками `#USAGE arg "<имя>"`, значение приходит в переменной `usage_<имя>`. Задача выполняется с рабочим каталогом в корне метарепозитория, даже если `mise run` вызван из клона. Каталог вызова хранит `MISE_ORIGINAL_CWD`. Задача клона с тем же именем перекрывает задачу метарепозитория.
+
+Задача, которая меняет клоны, добавляет строку `#MISE lock="repos-{{ config_root | hash(len=8) }}"`, как `clone` и `pull`. Тогда параллельные запуски таких задач идут по очереди.
 
 Проверка синтаксиса при коммите идёт через хук `mise-tasks` в `hk.pkl`.

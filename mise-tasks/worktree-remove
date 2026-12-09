@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Удалить worktree, созданный задачей worktree"
+#MISE lock="repos-{{ config_root | hash(len=8) }}"
 #USAGE arg "<repo>" help="Имя клона в repos/"
 #USAGE arg "<branch>" help="Ветка, под которую создан worktree"
 set -euo pipefail

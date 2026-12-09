@@ -27,6 +27,8 @@ jobs:
         run: mise exec -- hk check --all
       - name: Проверить тексты и настройки агента
         run: mise run lint
+      - name: Проверить инструменты по базе уязвимостей
+        run: mise run audit
       - name: Клонировать шаблоны
         run: mise run clone
       - name: Проверить правила и контракт

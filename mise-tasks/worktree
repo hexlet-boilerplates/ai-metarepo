@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Создать worktree под задачу в одном из клонов"
+#MISE lock="repos-{{ config_root | hash(len=8) }}"
 #USAGE arg "<repo>" help="Имя клона в repos/, например nodejs-package"
 #USAGE arg "<branch>" help="Имя новой ветки, например fix-lint-config"
 set -euo pipefail
