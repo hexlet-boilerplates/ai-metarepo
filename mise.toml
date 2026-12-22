@@ -7,19 +7,19 @@
 # Обновление идёт командой `mise lock --bump`, после неё версия hk в адресе
 # пакета в hk.pkl выравнивается по mise.lock и запускается `mise run check`.
 
-# Старше этой версии mise не знает optional в [bootstrap.repos] и version в
-# [skills] и не читает mise.lock формата 6, в котором закреплены скиллы.
-min_version = "2026.12.4"
+# Старше этой версии mise не знает arbitre в реестре. Ей же хватает для optional
+# в [bootstrap.repos], version в [skills] и mise.lock формата 6 со скиллами.
+min_version = "2026.12.11"
 
 [tools]
 "aqua:ast-grep/ast-grep" = "latest"
-hk = "latest"
+hk = { version = "latest", skills = false } # скиллы hk объявлены в [skills]
 pkl = "latest"
 
 # Проверки текстов и настроек агента, источник выбора dev-guardrails.
 rumdl = "latest"
 typos = "latest"
-jactionlint = "latest"
+arbitre = "latest"
 shellcheck = "latest"
 "github:agent-sh/agnix" = "latest"
 
@@ -105,7 +105,6 @@ prune = true              # ссылка скилла, убранного из [
 
 [skills]
 add-ast-grep-rule = { source = "path:skills/add-ast-grep-rule" }
-hk-configure = { source = "github:jdx/hk", path = "skills/hk-configure", version = "latest" }
-hk-debug = { source = "github:jdx/hk", path = "skills/hk-debug", version = "latest" }
+hk = { source = "github:jdx/hk", path = "skills/*", version = "latest" } # все скиллы hk
 
 # Задачи лежат файлами в mise-tasks/ (см. mise-tasks/README.md).

@@ -1,0 +1,3 @@
+[default.extend-words]
+# Название инструмента, а не опечатка в arbiter
+arbitre = "arbitre"

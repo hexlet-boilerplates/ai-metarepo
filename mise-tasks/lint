@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-#MISE description="Проверить тексты, workflow и настройки агента: rumdl, typos, jactionlint, agnix"
+#MISE description="Проверить тексты, workflow и настройки агента: rumdl, typos, arbitre, agnix"
 set -euo pipefail
 
 rumdl check .
 typos
-jactionlint
+arbitre
 # Без --strict предупреждения agnix выходят с кодом 0.
 agnix --strict .
