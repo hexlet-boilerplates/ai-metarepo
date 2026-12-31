@@ -7,7 +7,7 @@
 | [repository-layout.md](repository-layout.md) | До работы с клонами и при выборе места запуска агента |
 | [worktrees.md](worktrees.md) | Когда задач несколько или нужна изоляция правок |
 | [tooling.md](tooling.md) | Перед правкой `mise.toml`, хуков и правил `ast-grep` |
-| [agent-settings.md](agent-settings.md) | Перед правкой `.claude/`, `.agents/`, разрешений и MCP |
+| [agent-settings.md](agent-settings.md) | Перед правкой `.claude/`, `.agents/`, разрешений, MCP и секретов |
 
 Общий разбор паттернов работы с агентами есть в книге [Agentic Design Patterns](https://mokevnin.github.io/agentic-coding-design-patterns/).
 

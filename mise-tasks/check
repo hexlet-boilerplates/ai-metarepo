@@ -1,15 +1,23 @@
 #!/usr/bin/env bash
-#MISE description="Проверить правила ast-grep и контракт из specs/ по всем клонам"
+#MISE description="Проверить правила ast-grep и контракт из specs/ по клонам или по набору worktrees"
+#USAGE arg "[branch]" help="Ветка задачи: проверить её набор worktrees вместо repos/"
 set -euo pipefail
+
+base=repos
+if [ -n "${usage_branch:-}" ]; then
+	base=".worktrees/${usage_branch//\//-}"
+	[ -d "$base" ] || { echo "$base нет, набор создаёт mise run worktree" >&2; exit 1; }
+fi
 
 ast-grep test --skip-snapshot-tests
 
 failed=0
-for dir in repos/*/; do
-	[ -d "$dir/.git" ] || continue
+for dir in "$base"/*/; do
+	# У клона .git это каталог, а у worktree файл.
+	[ -e "$dir/.git" ] || continue
 	echo "== $dir"
-	# repos/* в .gitignore метарепозитория, и без --no-ignore parent ast-grep
-	# пропустил бы клоны. Собственный .gitignore клона (node_modules) действует.
+	# repos/* и .worktrees/ в .gitignore метарепозитория, и без --no-ignore parent
+	# ast-grep пропустил бы их. Собственный .gitignore клона (node_modules) действует.
 	ast-grep scan --no-ignore parent "$dir" || failed=1
 
 	# specs/boilerplate-conventions.md: у каждого шаблона есть make install.

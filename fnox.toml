@@ -1,0 +1,15 @@
+# Секреты метарепозитория (docs/agents/agent-settings.md). Файл коммитится,
+# поэтому здесь только ссылки на хранилище или шифротекст, а не сами значения.
+# Сейчас секретов нет: шаблоны публичные, и ни одной задаче токен не нужен.
+#
+# Пример с 1Password:
+#
+#   [providers.op]
+#   type = "1password"
+#   vault = "Engineering"
+#
+#   [secrets]
+#   TRACKER_TOKEN = { provider = "op", value = "Tracker/token" }
+
+# Не подмешивать fnox.toml из каталогов выше.
+root = true

@@ -23,6 +23,7 @@ mise run check
 | `CODING_STANDARDS.md` | Общие стандарты кода для шаблонов | |
 | `mise.toml`, `mise-tasks/` | Инструменты, список клонов и задачи | [mise-tasks/README.md](mise-tasks/README.md) |
 | `hk.pkl` | Git-хуки метарепозитория | [docs/agents/tooling.md](docs/agents/tooling.md) |
+| `fnox.toml` | Источник секретов для задач, без самих значений | [docs/agents/agent-settings.md](docs/agents/agent-settings.md) |
 | `mise.lock` | Точные версии инструментов | [docs/agents/tooling.md](docs/agents/tooling.md) |
 | `sgconfig.yml`, `ast-grep/` | Правила, которые проверяются кодом | [ast-grep/README.md](ast-grep/README.md) |
 | `specs/` | Спеки и контракты, общие для шаблонов | [specs/README.md](specs/README.md) |
@@ -35,27 +36,18 @@ mise run check
 
 ## Задачи
 
-| Команда | Что делает |
-| --- | --- |
-| `mise run setup` | Ставит git-хуки |
-| `mise run clone` | Клонирует шаблоны из `[bootstrap.repos]`, повторный запуск безопасен |
-| `mise run pull` | Обновляет каждый клон через `git pull --rebase --autostash`, конфликты выводит списком |
-| `mise run status` | Показывает ветку и число изменённых файлов в каждом клоне |
-| `mise run check` | Тесты правил, `ast-grep scan` по клонам, проверка контракта |
-| `mise run lint` | `rumdl`, `typos`, `arbitre` и `agnix` по текстам, workflow и настройкам агента |
-| `mise run worktree <repo> <branch>` | Создаёт worktree под задачу в клоне |
-| `mise run worktree-remove <repo> <branch>` | Удаляет такой worktree |
+Список задач показывает `mise tasks`, справка с аргументами лежит в [mise-tasks/README.md](mise-tasks/README.md) и собирается из самих задач. Агента запускает `mise run agent`, состояние клонов и worktrees показывает `mise run status`.
 
 ## Как работать с агентом
 
-Запускайте агента из корня метарепозитория, подробности в [docs/agents/repository-layout.md](docs/agents/repository-layout.md). Параллельные задачи ведутся в worktrees ([docs/agents/worktrees.md](docs/agents/worktrees.md)).
+Запускайте агента из корня метарепозитория командой `mise run agent`, подробности в [docs/agents/repository-layout.md](docs/agents/repository-layout.md). Задача, которая идёт параллельно с другой или затрагивает несколько клонов, получает набор worktrees ([docs/agents/worktrees.md](docs/agents/worktrees.md)).
 
 ## Что можно добавить
 
 Идеи из статьи [The Home Repo Pattern](https://aihero.dev/the-home-repo-pattern), которые пока не понадобились.
 
 - Небольшая вики в Markdown для заметок, которые не относятся ни к одному шаблону.
-- CLI, через который агент обращается к внешним сервисам, с описанием нужных переменных окружения в этом же репозитории.
+- CLI, через который агент обращается к внешним сервисам, с токенами из `fnox.toml`.
 - Разбор задач сразу по трекерам всех шаблонов, когда агент сам решает, в каком репозитории завести задачу.
 
 ## Related
@@ -104,7 +96,7 @@ mise run check
 
 ### Инструменты, которые связывают репозитории
 
-- [mateodelnorte/meta](https://github.com/mateodelnorte/meta), исходный инструмент «meta repo».
+- [gitkb/meta](https://github.com/gitkb/meta), исходный инструмент «meta repo», раньше `mateodelnorte/meta`. Переписан на Rust, отсюда взяты наборы worktrees ([ADR 0005](docs/adr/0005-worktree-set-per-task.md)).
 - [west](https://docs.zephyrproject.org/latest/develop/west/workspaces.html), Zephyr, манифест `west.yml` в [zephyr](https://github.com/zephyrproject-rtos/zephyr/blob/main/west.yml).
 - [repo](https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md), Android, [манифест AOSP](https://android.googlesource.com/platform/manifest/+/refs/heads/main/default.xml).
 - [git submodule](https://git-scm.com/docs/git-submodule).

@@ -2,7 +2,10 @@
   "permissions": {
     "deny": [
       "Read(./.env)",
-      "Read(./.env.*)"
+      "Read(./.env.*)",
+      "Bash(fnox get:*)",
+      "Bash(fnox export:*)",
+      "Bash(fnox env:*)"
     ]
   }
 }

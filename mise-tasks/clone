@@ -7,16 +7,29 @@ set -euo pipefail
 # одну блокировку на корень метарепозитория: два агента, запустившие их разом,
 # идут по очереди, а не пишут в один git одновременно.
 
-# Повторный запуск безопасен: готовые клоны остаются как есть, а клон с правками
-# mise не трогает. Клоны помечены optional, поэтому сбой одного не мешает
-# остальным, а недостающие перечисляются ниже и роняют задачу.
-mise bootstrap repos apply --yes
+missing() {
+	mise config get -f mise.toml bootstrap.repos | sed -n 's/^\["\(.*\)"\]$/\1/p' |
+		while read -r dir; do [ -d "$dir/.git" ] || echo "$dir"; done
+}
 
-missing=$(mise config get -f mise.toml bootstrap.repos | sed -n 's/^\["\(.*\)"\]$/\1/p' |
-	while read -r dir; do [ -d "$dir/.git" ] || echo "  $dir"; done)
-if [ -n "$missing" ]; then
+paths=()
+while read -r dir; do paths+=("$dir"); done < <(missing)
+if [ "${#paths[@]}" -eq 0 ]; then
+	echo "Все клоны на месте"
+	exit 0
+fi
+
+# Пути передаются явно. Без них mise берёт и [bootstrap.repos] из глобального
+# конфига, то есть личные репозитории разработчика. `apply` путей не принимает,
+# а `update` клонирует недостающее так же. Готовых клонов в списке нет, поэтому
+# они остаются как есть. Клоны помечены optional, сбой одного не мешает
+# остальным, а недостающие перечисляются ниже и роняют задачу.
+mise bootstrap repos update --yes "${paths[@]}"
+
+left=$(missing)
+if [ -n "$left" ]; then
 	echo
 	echo "Не склонировались, запустите mise run clone ещё раз:"
-	echo "$missing"
+	echo "$left"
 	exit 1
 fi

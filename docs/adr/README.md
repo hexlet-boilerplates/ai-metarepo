@@ -10,6 +10,8 @@
 | [0002](0002-only-agents-md.md) | Только `AGENTS.md`, без `CLAUDE.md` | accepted |
 | [0003](0003-rules-as-code.md) | Общие правила проверяются кодом | accepted |
 | [0004](0004-clones-via-mise-bootstrap-repos.md) | Клоны через `[bootstrap.repos]` в mise, без submodules | accepted |
+| [0005](0005-worktree-set-per-task.md) | Набор worktrees на задачу, без CLI `meta` | accepted |
+| [0006](0006-secrets-via-fnox.md) | Секреты через fnox, по списку на задачу | accepted |
 
 ## Отклонённые варианты
 
@@ -25,6 +27,10 @@
 | `CLAUDE.md` с импортом `@AGENTS.md` или ссылкой на него | [0002](0002-only-agents-md.md) |
 | Общее правило словами в `AGENTS.md` | [0003](0003-rules-as-code.md) |
 | Хук pre-commit метарепозитория для проверки клонов | [0003](0003-rules-as-code.md) |
+| CLI `meta` (gitkb/meta) и его `.meta.yaml` | [0005](0005-worktree-set-per-task.md) |
+| MCP-сервер для работы с клонами | [0005](0005-worktree-set-per-task.md) |
+| Любая правка только в worktree | [0005](0005-worktree-set-per-task.md) |
+| Секреты в `.env` или в `[env]` | [0006](0006-secrets-via-fnox.md) |
 
 Новый отклонённый вариант попадает сюда вместе с ADR, где он разобран.
 

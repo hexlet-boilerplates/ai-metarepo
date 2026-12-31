@@ -1,17 +1,32 @@
 #!/usr/bin/env bash
-#MISE description="Удалить worktree, созданный задачей worktree"
+#MISE description="Удалить набор worktrees, созданный задачей worktree"
 #MISE lock="repos-{{ config_root | hash(len=8) }}"
-#USAGE arg "<repo>" help="Имя клона в repos/"
-#USAGE arg "<branch>" help="Ветка, под которую создан worktree"
+#USAGE arg "<branch>" help="Ветка задачи, под которую создан набор"
 set -euo pipefail
 
-repo="$usage_repo"
-branch="$usage_branch"
-target="$MISE_CONFIG_ROOT/.worktrees/$repo-$branch"
+branch="${usage_branch?}"
+set_dir=".worktrees/${branch//\//-}"
+
+# Worktree с правками git удалять отказывается. Он остаётся на месте, а
+# остальные удаляются.
+failed=()
+for tree in "$set_dir"/*/; do
+	[ -e "$tree/.git" ] || continue
+	repo="$(basename "$tree")"
+	git -C "repos/$repo" worktree remove "$MISE_CONFIG_ROOT/$set_dir/$repo" || failed+=("$set_dir/$repo")
+done
+
+if [ "${#failed[@]}" -gt 0 ]; then
+	echo
+	echo "Остались worktrees с правками, закоммитьте или отмените их:"
+	printf '  %s\n' "${failed[@]}"
+	exit 1
+fi
 
 # Допускает повторный вызов: если каталога уже нет, остаётся почистить записи git.
-if [ -d "$target" ]; then
-	git -C "repos/$repo" worktree remove "$target"
-fi
-git -C "repos/$repo" worktree prune
-echo "Worktree $repo-$branch удалён, ветка $branch осталась в repos/$repo"
+for dir in repos/*/; do
+	[ -d "$dir/.git" ] || continue
+	git -C "$dir" worktree prune
+done
+[ ! -d "$set_dir" ] || rmdir "$set_dir"
+echo "Набор $set_dir удалён, ветка $branch осталась в клонах"

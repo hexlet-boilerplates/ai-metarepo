@@ -4,7 +4,7 @@
 
 ## mise
 
-`mise.toml` объявляет инструменты (`ast-grep`, `hk`, `pkl`), список клонов в `[bootstrap.repos]`, проверки окружения в `[doctor.checks]` и скиллы агента в `[skills]`. Задачи лежат файлами в `mise-tasks/`. Свежий клон готов после `mise run setup`, потому что `mise run` сам доставляет недостающие инструменты и записывает доверие конфигу. Минимальная версия mise задана в `min_version`.
+`mise.toml` объявляет инструменты (`ast-grep`, `hk`, `pkl`, `fnox` и проверки текстов), список клонов в `[bootstrap.repos]`, проверки окружения в `[doctor.checks]`, источник секретов в `[secrets.fnox]` ([agent-settings.md](agent-settings.md)) и скиллы агента в `[skills]`. Задачи лежат файлами в `mise-tasks/`. Свежий клон готов после `mise run setup`, потому что `mise run` сам доставляет недостающие инструменты и записывает доверие конфигу. Минимальная версия mise задана в `min_version`.
 
 Задачи выполняются с рабочим каталогом в корне метарепозитория, даже если `mise run` вызван из клона. Каталог вызова хранит `MISE_ORIGINAL_CWD`. Из клона видны все задачи метарепозитория, а одноимённая задача клона перекрывает нашу.
 
@@ -24,7 +24,7 @@
 
 ## Клоны
 
-Список клонов в `[bootstrap.repos]`, клонирует `mise run clone` (`mise bootstrap repos apply`), обновляет `mise run pull` (`git pull --rebase --autostash` в каждом клоне, конфликты выводятся списком). Правила и ограничения в [repos/README.md](../../repos/README.md), причина выбора в [ADR 0004](../adr/0004-clones-via-mise-bootstrap-repos.md).
+Список клонов в `[bootstrap.repos]`, клонирует `mise run clone` (`mise bootstrap repos update` с путями недостающих клонов), обновляет `mise run pull` (`mise bootstrap repos exec` запускает `git pull --rebase --autostash` в каждом клоне, упавшие выводятся списком). Командам `mise bootstrap repos` пути передаются явно. Без них mise берёт и `[bootstrap.repos]` из глобального конфига, то есть задача проекта пошла бы по личным репозиториям разработчика. Правила и ограничения в [repos/README.md](../../repos/README.md), причина выбора в [ADR 0004](../adr/0004-clones-via-mise-bootstrap-repos.md).
 
 ## Git-хуки
 
@@ -41,6 +41,7 @@ hk главный раннер хуков и проверок ([dev-guardrails](
 | `ast-grep-rules` | правится `ast-grep/` или `sgconfig.yml` | `ast-grep test --skip-snapshot-tests` |
 | `mise-tasks` | правится `mise-tasks/` | `bash -n` по каждому файлу |
 | `mise-validate` | правится `mise.toml` или `mise-tasks/` | `mise tasks validate --errors-only` |
+| `mise-task-docs` | правится `mise-tasks/` | сверяет справку в `mise-tasks/README.md` с шапками задач, исправление `mise generate task-docs` |
 | `mise-lock` | правится `mise.toml` или `mise.lock` | `mise lock --check`, без сети |
 | `mise-fmt` | правится `mise.toml` | `mise fmt --check`, исправление `mise fmt` |
 | `lint` (`pre-push`) | перед push | `mise run lint` |
@@ -55,7 +56,7 @@ hk главный раннер хуков и проверок ([dev-guardrails](
 
 ## Проверки текстов и настроек
 
-`mise run lint` запускает четыре проверки из dev-guardrails. `rumdl` проверяет markdown, `.rumdl.toml` отключает MD013, потому что абзац пишется одной строкой. `typos` ищет опечатки, исключения лежат в `_typos.toml`. `arbitre` проверяет workflow, `.github/arbitre.yaml` разрешает ссылки на теги вместо хешей. `agnix` проверяет `AGENTS.md`, скиллы и настройки агента, с `--strict` предупреждения тоже дают ненулевой код. Установка `agnix` идёт через github-бэкенд mise из релизов `agent-sh/agnix`, в реестре mise его нет.
+`mise run lint` запускает четыре проверки из dev-guardrails и `fnox scan`. `rumdl` проверяет markdown, `.rumdl.toml` отключает MD013, потому что абзац пишется одной строкой. `typos` ищет опечатки, исключения лежат в `_typos.toml`. `arbitre` проверяет workflow, `.github/arbitre.yaml` разрешает ссылки на теги вместо хешей. `agnix` проверяет `AGENTS.md`, скиллы и настройки агента, с `--strict` предупреждения тоже дают ненулевой код. Установка `agnix` идёт через github-бэкенд mise из релизов `agent-sh/agnix`, в реестре mise его нет. `fnox scan` ищет секреты, записанные открытым текстом, и пропускает файлы из `.gitignore`, поэтому клоны не смотрит.
 
 ## CI
 

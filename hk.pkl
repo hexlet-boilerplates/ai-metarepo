@@ -18,6 +18,12 @@ steps {
         exclude = List("mise-tasks/README.md")
         check = "mise tasks validate --errors-only"
     }
+    // Справка по задачам в mise-tasks/README.md собрана из шапок самих задач
+    ["mise-task-docs"] {
+        glob = List("mise-tasks/**")
+        check = "t=$(mktemp) && cp mise-tasks/README.md $t && mise generate task-docs --inject --output $t >/dev/null && diff mise-tasks/README.md $t"
+        fix = "mise generate task-docs --inject --output mise-tasks/README.md"
+    }
     // mise.lock совпадает с mise.toml, без сети и без записи
     ["mise-lock"] {
         glob = List("mise.toml", "mise.lock")

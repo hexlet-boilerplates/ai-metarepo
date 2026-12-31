@@ -1,17 +1,43 @@
 #!/usr/bin/env bash
-#MISE description="Создать worktree под задачу в одном из клонов"
+#MISE description="Создать набор worktrees под задачу, по одному на каждый названный клон"
 #MISE lock="repos-{{ config_root | hash(len=8) }}"
-#USAGE arg "<repo>" help="Имя клона в repos/, например nodejs-package"
-#USAGE arg "<branch>" help="Имя новой ветки, например fix-lint-config"
+#USAGE arg "<branch>" help="Ветка задачи, одна на все клоны, например fix-lint-config"
+#USAGE arg "<repos>" var=#true help="Имена клонов в repos/, например nodejs-package typescript-package"
 set -euo pipefail
 
-repo="$usage_repo"
-branch="$usage_branch"
-target=".worktrees/$repo-$branch"
+branch="${usage_branch?}"
+repos=()
+eval "repos=(${usage_repos?})"
+set_dir=".worktrees/${branch//\//-}"
 
-[ -d "repos/$repo/.git" ] || { echo "repos/$repo не клон, сначала mise run clone" >&2; exit 1; }
+git check-ref-format --branch "$branch" >/dev/null
+clones=()
+for repo in "${repos[@]}"; do
+	[ -d "repos/$repo/.git" ] || { echo "repos/$repo не клон, сначала mise run clone" >&2; exit 1; }
+	clones+=("repos/$repo")
+done
 
-# Worktree лежит внутри метарепозитория, поэтому агент, запущенный в нём,
+# Сначала fetch во всех клонах. Если origin недоступен, набор не создаётся.
+mise bootstrap repos exec "${clones[@]}" -- git fetch --quiet --prune origin
+
+# Набор лежит внутри метарепозитория, поэтому агент, запущенный в нём,
 # поднимается по каталогам до AGENTS.md метарепозитория.
-git -C "repos/$repo" worktree add "$MISE_CONFIG_ROOT/$target" -b "$branch"
-echo "Worktree готов: $target"
+for repo in "${repos[@]}"; do
+	target="$MISE_CONFIG_ROOT/$set_dir/$repo"
+	git=(git -C "repos/$repo")
+	if [ -e "$target/.git" ]; then
+		# fix/lint и fix-lint дают один каталог, второй ветке в нём не место.
+		current="$(git -C "$target" branch --show-current)"
+		[ "$current" = "$branch" ] || { echo "$set_dir/$repo занят веткой ${current:-detached}" >&2; exit 1; }
+		echo "$repo уже в наборе"
+	elif "${git[@]}" show-ref --verify --quiet "refs/heads/$branch"; then
+		"${git[@]}" worktree add "$target" "$branch"
+	elif "${git[@]}" show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+		"${git[@]}" worktree add --track -b "$branch" "$target" "origin/$branch"
+	else
+		# Новая ветка идёт от основной ветки origin, а не от того, что сейчас
+		# открыто в клоне: там может быть чужая незаконченная работа.
+		"${git[@]}" worktree add --no-track -b "$branch" "$target" origin/HEAD
+	fi
+done
+echo "Набор готов: $set_dir"

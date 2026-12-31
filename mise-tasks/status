@@ -1,14 +1,25 @@
 #!/usr/bin/env bash
-#MISE description="Показать ветку и число изменённых файлов в каждом клоне"
+#MISE description="Показать ветку, правки и незапушенные коммиты в клонах и worktrees"
 #MISE quiet=true
 set -euo pipefail
 
 # Ветка проверяется в каждом репозитории отдельно: у клонов свои git и свои
-# ветки, метарепозиторий их не знает.
-printf '%-28s %-20s %s\n' REPO BRANCH CHANGED
+# ветки, метарепозиторий их не знает. Список worktrees даёт сам git, поэтому
+# видны и те, что созданы не задачей worktree. UNPUSHED считает коммиты,
+# которых нет ни в одной ветке origin, upstream для этого не нужен.
+root="$(pwd -P)"
+printf '%-46s %-24s %-8s %s\n' PATH BRANCH CHANGED UNPUSHED
 for dir in repos/*/; do
 	[ -d "$dir/.git" ] || continue
-	branch="$(git -C "$dir" branch --show-current)"
-	changed="$(git -C "$dir" status --short | wc -l | tr -d ' ')"
-	printf '%-28s %-20s %s\n' "$(basename "$dir")" "${branch:-detached}" "$changed"
+	git -C "$dir" worktree list --porcelain | sed -n 's/^worktree //p' | while read -r tree; do
+		path="${tree#"$root"/}"
+		if [ ! -d "$tree" ]; then
+			printf '%-46s %s\n' "$path" "каталога нет, выполните git -C ${dir%/} worktree prune"
+			continue
+		fi
+		branch="$(git -C "$tree" branch --show-current)"
+		changed="$(git -C "$tree" status --short | wc -l | tr -d ' ')"
+		unpushed="$(git -C "$tree" rev-list --count HEAD --not --remotes=origin)"
+		printf '%-46s %-24s %-8s %s\n' "$path" "${branch:-detached}" "$changed" "$unpushed"
+	done
 done

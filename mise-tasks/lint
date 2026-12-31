@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Проверить тексты, workflow и настройки агента: rumdl, typos, arbitre, agnix"
+#MISE description="Проверить тексты, workflow и настройки агента: rumdl, typos, arbitre, agnix, fnox scan"
 set -euo pipefail
 
 rumdl check .
@@ -7,3 +7,5 @@ typos
 arbitre
 # Без --strict предупреждения agnix выходят с кодом 0.
 agnix --strict .
+# Секреты, записанные в файлы открытым текстом. Клоны в .gitignore, их не смотрит.
+fnox scan

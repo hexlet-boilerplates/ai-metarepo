@@ -3,27 +3,23 @@
 #MISE lock="repos-{{ config_root | hash(len=8) }}"
 set -euo pipefail
 
-# Клон с правками обновляется вместе с ними, как требует AGENTS.md. Если rebase
-# или возврат правок из stash дал конфликт, клон попадает в итоговый список, а
-# остальные клоны всё равно обновляются.
-failed=()
+clones=()
 for dir in repos/*/; do
 	[ -d "$dir/.git" ] || continue
-	echo "== $dir"
-	if ! git -C "$dir" pull --rebase --autostash; then
-		failed+=("$dir")
-		continue
-	fi
-	# Autostash при конфликте оставляет маркеры в файлах, а git всё равно может
-	# вернуть нулевой код, поэтому конфликты и забытый stash ищем отдельно.
-	if [ -n "$(git -C "$dir" diff --name-only --diff-filter=U)" ] || [ -n "$(git -C "$dir" stash list)" ]; then
-		failed+=("$dir")
-	fi
+	clones+=("${dir%/}")
 done
+[ "${#clones[@]}" -gt 0 ] || { echo "Клонов нет, сначала mise run clone" >&2; exit 1; }
 
-if [ "${#failed[@]}" -gt 0 ]; then
-	echo
-	echo "Конфликты или необработанный stash, разберите вручную:"
-	printf '  %s\n' "${failed[@]}"
-	exit 1
-fi
+# Клон с правками обновляется вместе с ними, как требует AGENTS.md. Autostash
+# при конфликте оставляет маркеры в файлах, а git всё равно может вернуть
+# нулевой код, поэтому конфликты и забытый stash ищем отдельно. С ключом
+# --continue-on-error mise обходит все клоны, а упавшие перечисляет в конце.
+# Пути передаются явно, иначе mise обойдёт и репозитории из глобального конфига.
+# shellcheck disable=SC2016 # переменных снаружи нет, скрипт выполняется в клоне
+mise bootstrap repos exec --continue-on-error "${clones[@]}" -- bash -c '
+	git pull --rebase --autostash || exit 1
+	if [ -n "$(git diff --name-only --diff-filter=U)" ] || [ -n "$(git stash list)" ]; then
+		echo "Конфликт или необработанный stash, разберите вручную" >&2
+		exit 1
+	fi
+'
