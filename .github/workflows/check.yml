@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # Скиллы нужны агенту, CI их не скачивает
+  MISE_SKILLS_FETCH: "false"
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -22,7 +26,11 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      # Версию mise действие берёт из min_version в mise.toml. Кеш сохраняет
+      # только main, потому что кеш из pull request виден лишь ему самому.
       - uses: jdx/mise-action@v5
+        with:
+          cache_save: ${{ github.ref == 'refs/heads/main' }}
       - name: Проверить mise.toml, задачи и hk.pkl
         run: mise exec -- hk check --all
       - name: Проверить тексты и настройки агента

@@ -11,7 +11,7 @@ steps {
     ["mise-tasks"] {
         glob = List("mise-tasks/**")
         exclude = List("mise-tasks/README.md")
-        check = "for f in {{files}}; do bash -n \"$f\" || exit 1; done"
+        check = "shellcheck {{files}}"
     }
     ["mise-validate"] {
         glob = List("mise.toml", "mise-tasks/**")
@@ -28,6 +28,11 @@ steps {
     ["mise-lock"] {
         glob = List("mise.toml", "mise.lock")
         check = "mise lock --check"
+    }
+    // hk.pkl импортирует конфиг hk по адресу с номером версии, и он совпадает с mise.lock
+    ["hk-version"] {
+        glob = List("hk.pkl", "mise.lock")
+        check = "v=$(grep -A1 '^\\[\\[tools.hk\\]\\]' mise.lock | sed -n 's/^version = \"\\(.*\\)\"$/\\1/p'); grep -qF \"/v$v/hk@$v#\" hk.pkl || { echo \"В mise.lock hk $v, поправьте адрес пакета в hk.pkl\"; exit 1; }"
     }
     ["mise-fmt"] {
         glob = List("mise.toml")
