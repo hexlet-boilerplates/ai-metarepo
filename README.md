@@ -21,6 +21,7 @@ mise run check
 | `AGENTS.md` | Правила для агента и навигация по документам | читается агентом при старте |
 | `GLOSSARY.md` | Термины предметной области | |
 | `CODING_STANDARDS.md` | Общие стандарты кода для шаблонов | |
+| `REVIEW.md` | На что смотреть при ревью изменений | [docs/agents/agent-settings.md](docs/agents/agent-settings.md#ревью) |
 | `mise.toml`, `mise-tasks/` | Инструменты, список клонов и задачи | [mise-tasks/README.md](mise-tasks/README.md) |
 | `hk.pkl` | Git-хуки метарепозитория | [docs/agents/tooling.md](docs/agents/tooling.md) |
 | `fnox.toml` | Источник секретов для задач, без самих значений | [docs/agents/agent-settings.md](docs/agents/agent-settings.md) |

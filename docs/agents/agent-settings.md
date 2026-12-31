@@ -7,6 +7,7 @@
 | Путь | Назначение |
 | --- | --- |
 | `AGENTS.md` | Правила, читаются Claude Code и Codex |
+| `REVIEW.md` | Инструкции только для ревью |
 | `.claude/settings.json` | Разрешения и запреты Claude Code для сессий, запущенных из корня |
 | `.claude/settings.local.json` | Личные настройки, в `.gitignore` |
 | `fnox.toml` | Источник секретов, ссылки на хранилище без значений |
@@ -17,6 +18,12 @@
 ## AGENTS.md без CLAUDE.md
 
 Claude Code читает `AGENTS.md` сам с версии 2.1.277 ([документация](https://code.claude.com/docs/en/memory#agents-md)). Условие жёсткое. Если в рабочем каталоге или выше есть `CLAUDE.md`, `.claude/CLAUDE.md` или `CLAUDE.local.md`, чтение `AGENTS.md` отключается. Личный `CLAUDE.local.md` разработчика тоже отключает его, поэтому его не заводят. Загрузку проверяют командой `/context` или по строке `AGENTS.md loaded` в начале сессии. Обоснование решения в [ADR 0002](../adr/0002-only-agents-md.md).
+
+## Ревью
+
+Инструкции для ревью лежат в `REVIEW.md` в корне. Его читают встроенная команда `/code-review` и сервис Code Review в Claude Code ([документация](https://code.claude.com/docs/en/code-review-customize)), а также CodeRabbit ([документация](https://docs.coderabbit.ai/knowledge-base/code-guidelines)). В документации Codex этого файла нет, правила ревью он берёт из раздела `## Code Review Rules` в `AGENTS.md` ([документация](https://learn.chatgpt.com/docs/third-party/github)). Здесь такого раздела нет, на `REVIEW.md` ведёт строка навигации в `AGENTS.md`.
+
+Claude Code берёт `REVIEW.md` из ветки по умолчанию на `origin`, поэтому правка файла начинает действовать после слияния. Ревью в клоне читает `REVIEW.md` самого клона, файл метарепозитория на клоны не распространяется.
 
 ## Запреты в settings.json
 
