@@ -10,9 +10,9 @@
 
 Задача, которой нужен секрет, перечисляет его имя строкой `#MISE secrets=["KEY"]` ([agent-settings.md](../docs/agents/agent-settings.md), раздел «Секреты»).
 
-Команды `mise bootstrap repos` в задачах получают пути клонов явно. Без путей mise обходит и `[bootstrap.repos]` из глобального конфига, то есть личные репозитории разработчика.
+Задача, которая вызывает `mise bootstrap repos` без путей, добавляет строку `#MISE env={MISE_IGNORED_CONFIG_PATHS="{{ xdg_config_home }}/mise"}`, как `clone` и `pull`. Без неё mise обходит и `[bootstrap.repos]` из глобального конфига, то есть личные репозитории разработчика.
 
-При коммите задачу проверяет `shellcheck`, шаг `mise-tasks` в `hk.pkl`.
+При коммите задачу проверяет одноимённый шаг `shellcheck` в `hk.pkl`.
 
 ## Справка по задачам
 

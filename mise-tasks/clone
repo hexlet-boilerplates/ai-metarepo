@@ -1,33 +1,24 @@
 #!/usr/bin/env bash
 #MISE description="Клонировать шаблоны из [bootstrap.repos] в repos/"
 #MISE lock="repos-{{ config_root | hash(len=8) }}"
+#MISE env={MISE_IGNORED_CONFIG_PATHS="{{ xdg_config_home }}/mise"}
 set -euo pipefail
 
 # Задачи, которые меняют клоны (clone, pull, worktree, worktree-remove), берут
 # одну блокировку на корень метарепозитория: два агента, запустившие их разом,
 # идут по очереди, а не пишут в один git одновременно.
+#
+# Переменная MISE_IGNORED_CONFIG_PATHS исключает глобальный конфиг, иначе mise
+# возьмёт и [bootstrap.repos] из него, то есть личные репозитории разработчика.
 
-missing() {
-	mise config get -f mise.toml bootstrap.repos | sed -n 's/^\["\(.*\)"\]$/\1/p' |
-		while read -r dir; do [ -d "$dir/.git" ] || echo "$dir"; done
-}
+# Клонирует недостающее, готовые клоны не двигает. Без --skip-dirty правка в
+# любом из них остановила бы задачу.
+mise bootstrap repos apply --yes --skip-dirty
 
-paths=()
-while read -r dir; do paths+=("$dir"); done < <(missing)
-if [ "${#paths[@]}" -eq 0 ]; then
-	echo "Все клоны на месте"
-	exit 0
-fi
-
-# Пути передаются явно. Без них mise берёт и [bootstrap.repos] из глобального
-# конфига, то есть личные репозитории разработчика. `apply` путей не принимает,
-# а `update` клонирует недостающее так же. Готовых клонов в списке нет, поэтому
-# они остаются как есть. Клоны помечены optional, сбой одного не мешает
-# остальным, а недостающие перечисляются ниже и роняют задачу.
-mise bootstrap repos update --yes "${paths[@]}"
-
-left=$(missing)
-if [ -n "$left" ]; then
+# Клоны помечены optional, поэтому сбой одного не роняет apply. `status
+# --missing` не подходит, он падает и на клоне с правками.
+repos=$(mise bootstrap repos status)
+if left=$(grep -E ' (missing|conflict)( |$)' <<<"$repos"); then
 	echo
 	echo "Не склонировались, запустите mise run clone ещё раз:"
 	echo "$left"

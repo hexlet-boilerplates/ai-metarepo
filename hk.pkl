@@ -1,4 +1,6 @@
-amends "package://github.com/jdx/hk/releases/download/v2.19.0/hk@2.19.0#/Config.pkl"
+// Схема и встроенные шаги берутся из самого hk, версию задаёт mise.lock
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
 
 // Хук срабатывает только в git метарепозитория, у клонов в repos/ свой git и
 // свои хуки (docs/agents/tooling.md). Поэтому здесь проверяется то, что
@@ -8,11 +10,7 @@ steps {
         glob = List("ast-grep/**", "sgconfig.yml")
         check = "ast-grep test --skip-snapshot-tests"
     }
-    ["mise-tasks"] {
-        glob = List("mise-tasks/**")
-        exclude = List("mise-tasks/README.md")
-        check = "shellcheck {{files}}"
-    }
+    ["shellcheck"] = Builtins.shellcheck
     ["mise-validate"] {
         glob = List("mise.toml", "mise-tasks/**")
         exclude = List("mise-tasks/README.md")
@@ -29,16 +27,8 @@ steps {
         glob = List("mise.toml", "mise.lock")
         check = "mise lock --check"
     }
-    // hk.pkl импортирует конфиг hk по адресу с номером версии, и он совпадает с mise.lock
-    ["hk-version"] {
-        glob = List("hk.pkl", "mise.lock")
-        check = "v=$(grep -A1 '^\\[\\[tools.hk\\]\\]' mise.lock | sed -n 's/^version = \"\\(.*\\)\"$/\\1/p'); grep -qF \"/v$v/hk@$v#\" hk.pkl || { echo \"В mise.lock hk $v, поправьте адрес пакета в hk.pkl\"; exit 1; }"
-    }
-    ["mise-fmt"] {
-        glob = List("mise.toml")
-        check = "mise fmt --check"
-        fix = "mise fmt"
-    }
+    ["mise-fmt"] = Builtins.mise
+    ["hk-validate"] = Builtins.hk_validate
 }
 
 hooks {

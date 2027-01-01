@@ -4,7 +4,7 @@
 
 ## mise
 
-`mise.toml` объявляет инструменты (`ast-grep`, `hk`, `pkl`, `fnox` и проверки текстов), список клонов в `[bootstrap.repos]`, проверки окружения в `[doctor.checks]`, источник секретов в `[secrets.fnox]` ([agent-settings.md](agent-settings.md)) и скиллы агента в `[skills]`. Задачи лежат файлами в `mise-tasks/`. Свежий клон готов после `mise run setup`, потому что `mise run` сам доставляет недостающие инструменты и записывает доверие конфигу. Минимальная версия mise задана в `min_version`.
+`mise.toml` объявляет инструменты (`ast-grep`, `hk`, `fnox` и проверки текстов), список клонов в `[bootstrap.repos]`, проверки окружения в `[doctor.checks]`, источник секретов в `[secrets.fnox]` ([agent-settings.md](agent-settings.md)) и скиллы агента в `[skills]`. Задачи лежат файлами в `mise-tasks/`. Свежий клон готов после `mise run setup`, потому что `mise run` сам доставляет недостающие инструменты и записывает доверие конфигу. Минимальная версия mise задана в `min_version`.
 
 Задачи выполняются с рабочим каталогом в корне метарепозитория, даже если `mise run` вызван из клона. Каталог вызова хранит `MISE_ORIGINAL_CWD`. Из клона видны все задачи метарепозитория, а одноимённая задача клона перекрывает нашу.
 
@@ -20,13 +20,13 @@
 
 ## Версии
 
-В `mise.toml` инструменты заданы как `latest`, а точные версии и контрольные суммы лежат в `mise.lock` для `linux-x64`, `linux-arm64` и `macos-arm64`. Замок нужен, потому что `hk.pkl` импортирует конфиг hk по адресу пакета с номером версии, и без замка `latest` разошёлся бы с ним. Обновление идёт командой `mise lock --bump`, после неё номер версии hk в адресе пакета в `hk.pkl` выравнивают по `mise.lock` и запускают `mise run check`. Расхождение ловит шаг `hk-version`. Шаг `mise-lock` в `hk.pkl` проверяет командой `mise lock --check`, что замок совпадает с `mise.toml`. Новую платформу добавляют ключом `--platform`. `mise-action` в CI видит замок и ставит инструменты с `--locked`.
+В `mise.toml` инструменты заданы как `latest`, а точные версии и контрольные суммы лежат в `mise.lock` для `linux-x64`, `linux-arm64` и `macos-arm64`. Замок даёт одинаковые версии у всех и в CI. Обновление идёт командой `mise lock --bump`, после неё запускают `mise run check`. Номера версии hk в `hk.pkl` нет, адреса `hk:/Config.pkl` и `hk:/Builtins.pkl` берут схему и встроенные шаги из самого hk. Отдельный `pkl` для этого не нужен. Шаг `mise-lock` в `hk.pkl` проверяет командой `mise lock --check`, что замок совпадает с `mise.toml`. Новую платформу добавляют ключом `--platform`. `mise-action` в CI видит замок и ставит инструменты с `--locked`.
 
 `mise run audit` проверяет версии из замка по базе уязвимостей OSV командой `mise audit --no-global` и падает, если у инструмента есть известная уязвимость. Задаче нужна сеть, поэтому она идёт в CI, а не в хуках. Исправленную версию ставит `mise upgrade --vulnerable --bump`, затем `mise lock`.
 
 ## Клоны
 
-Список клонов в `[bootstrap.repos]`, клонирует `mise run clone` (`mise bootstrap repos update` с путями недостающих клонов), обновляет `mise run pull` (`mise bootstrap repos exec` запускает `git pull --rebase --autostash` в каждом клоне, упавшие выводятся списком). Командам `mise bootstrap repos` пути передаются явно. Без них mise берёт и `[bootstrap.repos]` из глобального конфига, то есть задача проекта пошла бы по личным репозиториям разработчика. Правила и ограничения в [repos/README.md](../../repos/README.md), причина выбора в [ADR 0004](../adr/0004-clones-via-mise-bootstrap-repos.md).
+Список клонов в `[bootstrap.repos]`, клонирует `mise run clone` (`mise bootstrap repos apply --skip-dirty`, готовые клоны не двигаются), обновляет `mise run pull` (`mise bootstrap repos exec` запускает `git pull --rebase --autostash` в каждом клоне, упавшие выводятся списком). Обе задачи исключают глобальный конфиг переменной `MISE_IGNORED_CONFIG_PATHS`. Без неё mise берёт и его `[bootstrap.repos]`, то есть задача проекта пошла бы по личным репозиториям разработчика. Правила и ограничения в [repos/README.md](../../repos/README.md), причина выбора в [ADR 0004](../adr/0004-clones-via-mise-bootstrap-repos.md).
 
 ## Git-хуки
 
@@ -41,12 +41,12 @@ hk главный раннер хуков и проверок ([dev-guardrails](
 | Шаг | Когда срабатывает | Что делает |
 | --- | --- | --- |
 | `ast-grep-rules` | правится `ast-grep/` или `sgconfig.yml` | `ast-grep test --skip-snapshot-tests` |
-| `mise-tasks` | правится `mise-tasks/` | `shellcheck` по изменённым файлам |
+| `shellcheck` | правится shell-скрипт, в том числе задача | встроенный шаг hk, `shellcheck` по изменённым файлам |
 | `mise-validate` | правится `mise.toml` или `mise-tasks/` | `mise tasks validate --errors-only` |
 | `mise-task-docs` | правится `mise-tasks/` | сверяет справку в `mise-tasks/README.md` с шапками задач, исправление `mise generate task-docs` |
 | `mise-lock` | правится `mise.toml` или `mise.lock` | `mise lock --check`, без сети |
-| `hk-version` | правится `hk.pkl` или `mise.lock` | сверяет версию hk в адресе пакета в `hk.pkl` с `mise.lock` |
-| `mise-fmt` | правится `mise.toml` | `mise fmt --check`, исправление `mise fmt` |
+| `mise-fmt` | правится `mise.toml` | встроенный шаг hk, `mise fmt --check`, исправление `mise fmt` |
+| `hk-validate` | правится `hk.pkl` | встроенный шаг hk, `hk validate --deny-warnings` |
 | `lint` (`pre-push`) | перед push | `mise run lint` |
 
 Проверка самого файла: `hk validate`. Запуск без коммита: `hk check --all`.

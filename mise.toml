@@ -4,17 +4,16 @@
 #   mise run setup
 #
 # Версии здесь latest, а точные версии и контрольные суммы лежат в mise.lock.
-# Обновление идёт командой `mise lock --bump`, после неё версия hk в адресе
-# пакета в hk.pkl выравнивается по mise.lock и запускается `mise run check`.
+# Обновление идёт командой `mise lock --bump`, после неё запускается
+# `mise run check`.
 
-# Старше этой версии mise не знает arbitre в реестре. Ей же хватает для optional
-# в [bootstrap.repos], version в [skills] и mise.lock формата 6 со скиллами.
-min_version = "2026.12.11"
+# С этой версии команды bootstrap работают, когда глобальный конфиг исключён
+# через MISE_IGNORED_CONFIG_PATHS. На это опираются clone, pull и проверка clones.
+min_version = "2026.12.23"
 
 [tools]
 "aqua:ast-grep/ast-grep" = "latest"
 hk = { version = "latest", skills = false } # скиллы hk объявлены в [skills]
-pkl = "latest"
 
 # Проверки текстов и настроек агента, источник выбора dev-guardrails.
 rumdl = "latest"
@@ -75,9 +74,9 @@ hint = "Выполните `mise run setup`."
 description = "Все клоны из [bootstrap.repos] лежат в repos/"
 run = '''
 cd {{ config_root | quote }}
-missing=$(mise config get -f mise.toml bootstrap.repos | sed -n 's/^\["\(.*\)"\]$/\1/p' |
-  while read -r dir; do [ -d "$dir/.git" ] || echo "$dir"; done)
-[ -z "$missing" ] || { echo "$missing"; exit 1; }
+export MISE_IGNORED_CONFIG_PATHS={{ xdg_config_home | quote }}/mise
+repos=$(mise bootstrap repos status) || exit 1
+! echo "$repos" | grep -E ' (missing|conflict)( |$)'
 '''
 hint = "Выполните `mise run clone`."
 
